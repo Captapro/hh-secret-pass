@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-19';
-import {CONFIG} from './config.mjs?v=secret-pass-19';
-import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-19';
+import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-20';
+import {CONFIG} from './config.mjs?v=secret-pass-20';
+import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-20';
 import { rarityOf, PRIZES, MAX_ATTEMPTS, initialState, restoreState, prizeFor, draw, accept, retry, previewPrizes } from './game.mjs';
 import { Reflector } from './vendor/Reflector.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
@@ -334,3 +334,7 @@ $('gate-form').onsubmit=async e=>{e.preventDefault();const b=$('gate-submit');b.
 (async()=>{let code=codeFromUrl();if(!code){try{code=localStorage.getItem(ACTIVE_KEY)||'';}catch{}}
  $('loader').classList.add('dismissed');$('quality').textContent='HH SECRET PASS';
  if(code){$('gate-code').value=code;const err=await activate(code);if(!err)return;openGate(err);}else openGate();})();
+
+// iPhone Safari: the browser bar can't be removed by a page; offer the full-screen (home screen) mode once.
+{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.MSStream,standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;let seen=false;try{seen=localStorage.getItem('hh-pass-install-seen')==='1';}catch{}
+if(ios&&!standalone&&!seen){setTimeout(()=>{$('install-tip').hidden=false;},4500);$('install-close').onclick=()=>{$('install-tip').hidden=true;try{localStorage.setItem('hh-pass-install-seen','1');}catch{}};}}

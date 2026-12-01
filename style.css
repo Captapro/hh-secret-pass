@@ -236,3 +236,11 @@ dialog.voucher-dialog[open]{display:block!important}
 .voucher .ticket-comeback{font:500 13px/1.5 var(--ui)!important;color:#cdbbe0!important;margin:12px 0 0!important}
 .voucher .replay{margin:10px auto 0}
 @media(max-height:700px){.voucher h2{font-size:28px!important}.v-steps{display:none}.voucher{padding:16px}}
+
+/* Safe areas + install tip */
+html{background:#070516}
+@media (display-mode:standalone){footer{bottom:env(safe-area-inset-bottom,0px)}}
+.install-tip{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;flex-direction:column;gap:4px;padding:14px 40px 14px 16px;border-radius:14px;background:#1b0d2ef2;border:1px solid #ffffff40;backdrop-filter:blur(12px);font:500 14px/1.45 var(--ui);color:#fff;animation:appear .4s both}
+.install-tip strong{color:#ffc45c}.install-tip svg{vertical-align:-3px}
+.install-tip button{position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;background:none;color:#fff;font-size:22px}
+@media(min-width:761px){.install-tip{display:none!important}}
