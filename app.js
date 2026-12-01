@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-23';
-import {CONFIG} from './config.mjs?v=secret-pass-23';
-import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-23';
+import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-24';
+import {CONFIG} from './config.mjs?v=secret-pass-24';
+import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-24';
 import { rarityOf, PRIZES, MAX_ATTEMPTS, initialState, restoreState, prizeFor, draw, accept, retry, previewPrizes } from './game.mjs';
 import { Reflector } from './vendor/Reflector.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
@@ -350,3 +350,8 @@ $('gate-form').onsubmit=async e=>{e.preventDefault();const b=$('gate-submit');b.
 // iPhone Safari: the browser bar can't be removed by a page; offer the full-screen (home screen) mode once.
 {const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!window.MSStream,standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;let seen=false;try{seen=localStorage.getItem('hh-pass-install-seen')==='1';}catch{}
 if(ios&&!standalone&&!seen){setTimeout(()=>{$('install-tip').hidden=false;},4500);$('install-close').onclick=()=>{$('install-tip').hidden=true;try{localStorage.setItem('hh-pass-install-seen','1');}catch{}};}}
+
+// Share the public game link (never the guest's reservation code).
+$('share-game').onclick=async()=>{const url=location.origin+location.pathname,data={title:'HH Secret Pass',text:'Juega HH Secret Pass y gana un premio en tu próxima visita.',url};
+ try{if(navigator.share){await navigator.share(data);return;}}catch(e){if(e&&e.name==='AbortError')return;}
+ try{await navigator.clipboard.writeText(url);const b=$('share-game'),old=b.textContent;b.textContent='¡Link copiado!';setTimeout(()=>b.textContent=old,1800);}catch{prompt('Copia este link:',url);}};

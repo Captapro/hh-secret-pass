@@ -256,3 +256,5 @@ dialog.voucher-dialog{width:min(94vw,600px)!important;max-width:none}
 @media(max-width:560px){.voucher{padding:22px 20px 18px}.v-perf{margin:18px -20px}.voucher h2{font-size:34px!important}.voucher .ticket-code{font-size:28px}.v-steps{flex-direction:column}.v-steps li{flex-direction:row;text-align:left;font-size:14px;padding:9px 12px}}
 @media(max-height:700px){.v-steps{display:none}.voucher h2{font-size:32px!important}}
 .voucher{overflow-x:hidden}
+footer{gap:10px}.share-game{margin-right:8px}
+@media(max-width:760px){footer{justify-content:center;gap:10px}.share-game{margin-right:0}}
