@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-24';
-import {CONFIG} from './config.mjs?v=secret-pass-24';
-import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-24';
+import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-25';
+import {CONFIG} from './config.mjs?v=secret-pass-25';
+import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-25';
 import { rarityOf, PRIZES, MAX_ATTEMPTS, initialState, restoreState, prizeFor, draw, accept, retry, previewPrizes } from './game.mjs';
 import { Reflector } from './vendor/Reflector.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
@@ -285,11 +285,14 @@ function soundCue(kind,arg){if(!audioOn)return;
   bell(1318.5,0,.07);bell(1760,.12,.06);texture({duration:.7,frequency:4400,endFrequency:1700,q:.4,volume:.09,pan:-.35});texture({delay:.13,duration:.9,frequency:6000,endFrequency:2000,q:.4,volume:.07,pan:.35});
  }else if(kind==='enter')texture({duration:.55,frequency:1500,endFrequency:350,q:.5,volume:.1});
 }
-let soundMuted=false,autoTried=false;
-async function setSound(on){try{initAudio();await audioCtx.resume();audioOn=on;audioBus.gain.setTargetAtTime(on?.75:0,audioCtx.currentTime,.05);$('sound').setAttribute('aria-pressed',on);$('sound-label').textContent=on?'SONIDO ON':'SONIDO OFF';$('sound').setAttribute('aria-label',on?'Desactivar sonido':'Activar sonido');if(on){startMusic();soundCue('select');}else stopMusic();}catch{audioOn=false;$('sound-label').textContent='SIN SONIDO';$('sound').setAttribute('aria-pressed','false');}}
+let soundMuted=false,waking=false;
+async function setSound(on){try{initAudio();await audioCtx.resume();
+ if(on){try{const b=audioCtx.createBuffer(1,1,22050),src=audioCtx.createBufferSource();src.buffer=b;src.connect(audioCtx.destination);src.start(0);}catch{}if(audioCtx.state!=='running'){audioOn=false;return false;}}
+ audioOn=on;audioBus.gain.setTargetAtTime(on?.75:0,audioCtx.currentTime,.05);$('sound').setAttribute('aria-pressed',on);$('sound-label').textContent=on?'SONIDO ON':'SONIDO OFF';$('sound').setAttribute('aria-label',on?'Desactivar sonido':'Activar sonido');if(on){startMusic();soundCue('select');}else stopMusic();return true;}catch{audioOn=false;$('sound-label').textContent='SONIDO OFF';$('sound').setAttribute('aria-pressed','false');return false;}}
 $('sound').onclick=async()=>{const on=!audioOn;soundMuted=!on;await setSound(on);};
-addEventListener('pointerdown',e=>{if(autoTried||e.target.closest?.('#sound'))return;autoTried=true;if(!soundMuted&&!audioOn)setSound(true);},true);
-addEventListener('keydown',()=>{if(!autoTried){autoTried=true;if(!soundMuted&&!audioOn)setSound(true);}},true);
+// Browsers only allow audio after a real tap: keep trying on every gesture until it is running (iPhone needs touchend/click).
+const wake=async e=>{if(soundMuted||audioOn||waking||e.target.closest?.('#sound'))return;waking=true;try{await setSound(true);}finally{waking=false;}};
+['pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,wake,true));
 document.addEventListener('visibilitychange',()=>{if(!audioCtx)return;if(document.hidden)audioCtx.suspend();else if(audioOn)audioCtx.resume();});
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp,smooth=(a,b,t)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t);};
 function setupTargets(t){for(let i=0;i<3;i++){const k=keys[i];keyTargets[i].set((i-1)*(mobile?1.2:2.15),2.5+Math.sin(t*.7+i*1.8)*.1,1.8);keyRotations[i].set(.06*Math.cos(t*.35+i),Math.sin(t*.28+i)*.28,Math.sin(t*.4+i)*.045);k.userData.aura.material.opacity=i===selected?.2:.07;k.visible=true;plinths[i].visible=true;plinths[i].position.x=(i-1)*(mobile?1.2:2.15);plinths[i].scale.setScalar(mobile?.72:1);}}
