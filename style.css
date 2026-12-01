@@ -258,3 +258,21 @@ dialog.voucher-dialog{width:min(94vw,600px)!important;max-width:none}
 .voucher{overflow-x:hidden}
 footer{gap:10px}.share-game{margin-right:8px}
 @media(max-width:760px){footer{justify-content:center;gap:10px}.share-game{margin-right:0}}
+
+/* Voucher: wider window */
+dialog.voucher-dialog{width:min(96vw,800px)!important}
+.voucher{padding:34px 46px 26px}
+.v-perf{margin:24px -46px}
+.voucher h2{font-size:48px!important}
+.voucher .ticket-code{font-size:42px;letter-spacing:5px}
+.v-codebox{padding:20px}
+#ticket-bars{height:42px}
+.v-valid b{font-size:22px}
+.voucher .ticket-hook{font-size:16px!important}
+.v-steps li{font-size:15px;padding:14px 10px}
+@media(max-width:640px){.voucher{padding:24px 20px 18px}.v-perf{margin:18px -20px}.voucher h2{font-size:34px!important}.voucher .ticket-code{font-size:28px;letter-spacing:3px}.v-codebox{padding:14px}#ticket-bars{height:34px}.v-valid b{font-size:19px}.voucher .ticket-hook{font-size:14px!important}.v-steps li{font-size:14px}}
+.v-stamp{top:96px;right:30px}
+@media(max-width:640px){.v-stamp{top:78px;right:14px}}
+.v-stamp{top:22px!important;right:auto!important;left:50%;transform:translateX(-50%) rotate(-5deg)!important;animation:stampIn2 .5s .25s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampIn2{from{transform:translateX(-50%) rotate(-5deg) scale(2.2);opacity:0}}
+@media(max-width:640px){.v-stamp{top:70px!important;left:14px!important;transform:rotate(-6deg)!important;animation:none!important;font-size:12px!important;padding:4px 8px!important}}
