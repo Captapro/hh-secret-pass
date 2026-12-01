@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-18';
-import {CONFIG} from './config.mjs?v=secret-pass-18';
-import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-18';
+import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-19';
+import {CONFIG} from './config.mjs?v=secret-pass-19';
+import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-19';
 import { rarityOf, PRIZES, MAX_ATTEMPTS, initialState, restoreState, prizeFor, draw, accept, retry, previewPrizes } from './game.mjs';
 import { Reflector } from './vendor/Reflector.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
@@ -142,12 +142,12 @@ function showResult(){
  renderResult();$('result').focus({preventScroll:true});soundCue('reveal');
 }
 let lastWin=null;
-function celebrate(){if(reduced)return;prizeStage.burst();const f=$('flash');f.style.opacity='.55';setTimeout(()=>f.style.opacity='0',180);setTimeout(()=>prizeStage.burst(),900);try{navigator.vibrate&&navigator.vibrate([60,40,120]);}catch{}soundCue('reveal');}
+function celebrate(r='common'){if(reduced)return;prizeStage.burst();const f=$('flash');f.style.opacity='.55';setTimeout(()=>f.style.opacity='0',180);setTimeout(()=>prizeStage.burst(),900);try{navigator.vibrate&&navigator.vibrate([60,40,120]);}catch{}soundCue('win',r);}
 function drawBars(cv,code,color){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.fillStyle=color;let x=6,h=0;for(let i=0;x<cv.width-12&&i<400;i++){h=(h*31+code.charCodeAt(i%code.length)+i*7)>>>0;const w=2+(h%4)*2,gap=2+((h>>3)%3)*2;c.fillRect(x,0,w,cv.height);x+=w+gap;}}
 function renderResult(){
  const p=prizeFor(gameState);if(!p)return;
  const accepted=gameState.status==='accepted',remaining=MAX_ATTEMPTS-gameState.attempts;
- $('result').dataset.outcome=p.noPrize?'continue':accepted?'accepted':'offered';prizeStage.setPrize(p,remaining);$('prize-banner').hidden=false;$('prize-banner-title').textContent=p.noPrize?'SIGUE JUGANDO':accepted?'¡LO GANASTE!':'¡GANASTE!';const tier=TIERS[p.noPrize?'common':rarityOf(p.id)];document.documentElement.style.setProperty('--tier',tier.css);$('prize-banner-kicker').textContent=p.noPrize?`INTENTO ${gameState.attempts} DE 3`:accepted?`✓ ${tier.label} · LISTO PARA CANJEAR`:`${tier.label} · INTENTO ${gameState.attempts} DE 3`;$('prize-banner-hint').textContent=p.noPrize?'':accepted?'Tu premio ya está asegurado':'Toca el premio · arrástralo para girarlo';prizeStage.setWon(accepted&&!p.noPrize);if(accepted&&!p.noPrize&&lastWin!==gameState.code){lastWin=gameState.code;celebrate();}
+ $('result').dataset.outcome=p.noPrize?'continue':accepted?'accepted':'offered';prizeStage.setPrize(p,remaining);$('prize-banner').hidden=false;$('prize-banner-title').textContent=p.noPrize?'SIGUE JUGANDO':accepted?'¡LO GANASTE!':'¡GANASTE!';const tier=TIERS[p.noPrize?'common':rarityOf(p.id)];document.documentElement.style.setProperty('--tier',tier.css);$('prize-banner-kicker').textContent=p.noPrize?`INTENTO ${gameState.attempts} DE 3`:accepted?`✓ ${tier.label} · LISTO PARA CANJEAR`:`${tier.label} · INTENTO ${gameState.attempts} DE 3`;$('prize-banner-hint').textContent=p.noPrize?'':accepted?'Tu premio ya está asegurado':'Toca el premio · arrástralo para girarlo';prizeStage.setWon(accepted&&!p.noPrize);if(accepted&&!p.noPrize&&lastWin!==gameState.code){lastWin=gameState.code;celebrate(rarityOf(p.id));}
  $('result-attempt').textContent=accepted?'✓ PREMIO ASEGURADO':`INTENTO ${gameState.attempts} DE ${MAX_ATTEMPTS}`;
  $('reward-level').textContent=p.level;$('reward-title').textContent=p.title;$('reward-copy').textContent=p.copy;$('ticket-title').textContent=p.title;
  $('reward-code').hidden=!accepted;$('reward-code').querySelector('span').textContent='CÓDIGO · TOCA PARA COPIAR';$('code-value').textContent=gameState.code||'';$('ticket-code').textContent=gameState.code||'';
@@ -206,7 +206,7 @@ $('replay').onclick=()=>{
  const remaining=MAX_ATTEMPTS-gameState.attempts;
  const pz=prizeFor(gameState),finalNext=gameState.attempts+1===MAX_ATTEMPTS,yearLeft=!gameState.history.includes('year');$('retry-title').textContent=pz.id==='year'?'¿SOLTAR UN AÑO DE HH?':'¿ARRIESGAS TU PREMIO?';
  $('retry-copy').innerHTML=`Hoy tienes <b class="keep">«${pz.title}»</b>.<br>Si vuelves a jugar, <b class="lose">lo pierdes para siempre</b>.<br>${pz.id==='year'?'Nada de lo que venga lo supera.':yearLeft?'Podrías llevarte <b class="yr">UN AÑO DE HH</b>… o algo menor.':'Podrías ganar algo mejor… o algo menor.'}<br><small>${finalNext?'El último intento siempre trae premio.':'Este intento podría salir sin premio.'}</small>`;
- $('retry-dialog').showModal();
+ $('retry-dialog').showModal();soundCue('risk');
 };
 $('retry-no').onclick=()=>$('retry-dialog').close();
 $('retry-yes').onclick=()=>{$('retry-dialog').close();nextAttempt();};
@@ -248,7 +248,23 @@ function texture({delay=0,duration=.15,frequency=1500,q=.8,volume=.12,pan=0,type
  gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(volume,at+Math.min(.018,duration*.15));gain.gain.exponentialRampToValueAtTime(.0001,at+duration);stereo.pan.value=pan;
  source.connect(filter).connect(gain).connect(stereo);stereo.connect(audioBus);stereo.connect(audioBus.reverb);source.start(at,Math.random()*.5,duration);source.stop(at+duration+.03);
 }
-function soundCue(kind){if(!audioOn)return;
+function tone({freq=440,delay=0,dur=.4,type='sine',vol=.12,glideTo=null,pan=0,attack=.008,wet=true}){
+ if(!audioOn||!audioCtx)return;const at=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain(),st=audioCtx.createStereoPanner();o.type=type;o.frequency.setValueAtTime(freq,at);if(glideTo)o.frequency.exponentialRampToValueAtTime(glideTo,at+dur);
+ g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(vol,at+attack);g.gain.exponentialRampToValueAtTime(.0001,at+dur);st.pan.value=pan;o.connect(g).connect(st);st.connect(audioBus);if(wet)st.connect(audioBus.reverb);o.start(at);o.stop(at+dur+.05);}
+const bell=(freq,delay=0,vol=.1,pan=0,dur=1.1)=>{tone({freq,delay,dur,vol,pan});tone({freq:freq*2.76,delay,dur:dur*.5,vol:vol*.35,pan});tone({freq:freq*.5,delay,dur:dur*.8,vol:vol*.4,type:'triangle',pan});};
+const thump=(delay=0,vol=.3)=>tone({freq:90,glideTo:38,delay,dur:.22,vol,type:'sine',wet:false});
+function soundCue(kind,arg){if(!audioOn)return;
+ if(kind==='win'){const n={common:3,rare:4,epic:5,legendary:5}[arg]||3,notes=[523.25,659.25,783.99,1046.5,1318.5];
+  for(let i=0;i<n;i++){bell(notes[i],i*.085,.1,(i-2)*.12);tone({freq:notes[i],delay:i*.085,dur:.25,type:'triangle',vol:.06});}
+  const t=n*.085+.05;[523.25,659.25,783.99,1046.5].forEach(f=>tone({freq:f,delay:t,dur:1.5,vol:.045,type:'sine'}));
+  tone({freq:1318.5,delay:t,dur:.12,type:'square',vol:.035,wet:false});tone({freq:1760,delay:t+.1,dur:.4,type:'square',vol:.035,wet:false});
+  texture({delay:.05,duration:.9,frequency:5200,endFrequency:2400,q:.4,volume:.1});
+  if(arg==='epic'||arg==='legendary'){for(let i=0;i<8;i++)tone({freq:2093+i*160,delay:.5+i*.06,dur:.35,vol:.035,pan:(i%2?1:-1)*.4});}
+  if(arg==='legendary'){thump(0,.4);thump(.18,.35);bell(1568,.55,.09);bell(2093,.7,.08);texture({duration:1.8,frequency:900,endFrequency:5000,q:.4,volume:.12});}
+  return;}
+ if(kind==='riser'){tone({freq:110,glideTo:760,dur:6.4,type:'triangle',vol:.07,wet:true,attack:.6});texture({duration:6,frequency:500,endFrequency:4200,q:.5,volume:.1});[0,.9,1.7,2.4,3,3.5,3.95,4.35,4.7,5,5.25,5.5].forEach((d,i)=>thump(d,.2+i*.015));return;}
+ if(kind==='risk'){thump(0,.4);thump(.28,.34);tone({freq:196,delay:.1,dur:.7,type:'sawtooth',vol:.055});tone({freq:146.8,delay:.45,dur:1,type:'sawtooth',vol:.06});return;}
+ if(kind==='select'){tone({freq:1320,dur:.14,type:'triangle',vol:.07});tone({freq:1980,delay:.05,dur:.2,type:'sine',vol:.04});}
  if(kind==='select'){
   texture({duration:.085,frequency:3200,volume:.09,pan:-.15});texture({delay:.035,duration:.2,frequency:1150,q:1.1,volume:.07,pan:.12});
  }else if(kind==='turn'){
@@ -256,10 +272,13 @@ function soundCue(kind){if(!audioOn)return;
  }else if(kind==='open'){
   texture({duration:1.35,frequency:600,endFrequency:180,q:.5,volume:.2,type:'lowpass',pan:-.2});texture({delay:.2,duration:1.6,frequency:1700,endFrequency:450,q:.4,volume:.09,pan:.2});
  }else if(kind==='reveal'){
-  texture({duration:.7,frequency:4400,endFrequency:1700,q:.4,volume:.09,pan:-.35});texture({delay:.13,duration:.9,frequency:6000,endFrequency:2000,q:.4,volume:.07,pan:.35});
+  bell(1318.5,0,.07);bell(1760,.12,.06);texture({duration:.7,frequency:4400,endFrequency:1700,q:.4,volume:.09,pan:-.35});texture({delay:.13,duration:.9,frequency:6000,endFrequency:2000,q:.4,volume:.07,pan:.35});
  }else if(kind==='enter')texture({duration:.55,frequency:1500,endFrequency:350,q:.5,volume:.1});
 }
-$('sound').onclick=async()=>{try{initAudio();await audioCtx.resume();audioOn=!audioOn;audioBus.gain.setTargetAtTime(audioOn?.4:0,audioCtx.currentTime,.025);$('sound').setAttribute('aria-pressed',audioOn);$('sound-label').textContent=audioOn?'SONIDO ON':'SONIDO OFF';$('sound').setAttribute('aria-label',audioOn?'Desactivar sonido':'Activar sonido');if(audioOn)soundCue('select');}catch{audioOn=false;$('sound-label').textContent='SIN SONIDO';$('sound').setAttribute('aria-pressed','false');}};
+let soundMuted=false,autoTried=false;try{soundMuted=localStorage.getItem('hh-pass-sound')==='off';}catch{}
+async function setSound(on){try{initAudio();await audioCtx.resume();audioOn=on;audioBus.gain.setTargetAtTime(on?.55:0,audioCtx.currentTime,.025);$('sound').setAttribute('aria-pressed',on);$('sound-label').textContent=on?'SONIDO ON':'SONIDO OFF';$('sound').setAttribute('aria-label',on?'Desactivar sonido':'Activar sonido');if(on)soundCue('select');}catch{audioOn=false;$('sound-label').textContent='SIN SONIDO';$('sound').setAttribute('aria-pressed','false');}}
+$('sound').onclick=async()=>{const on=!audioOn;soundMuted=!on;try{localStorage.setItem('hh-pass-sound',on?'on':'off');}catch{}await setSound(on);};
+addEventListener('pointerdown',e=>{if(autoTried||e.target.closest?.('#sound'))return;autoTried=true;if(!soundMuted&&!audioOn)setSound(true);},true);
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp,smooth=(a,b,t)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t);};
 function setupTargets(t){for(let i=0;i<3;i++){const k=keys[i];keyTargets[i].set((i-1)*(mobile?1.2:2.15),2.5+Math.sin(t*.7+i*1.8)*.1,1.8);keyRotations[i].set(.06*Math.cos(t*.35+i),Math.sin(t*.28+i)*.28,Math.sin(t*.4+i)*.045);k.userData.aura.material.opacity=i===selected?.2:.07;k.visible=true;plinths[i].visible=true;plinths[i].position.x=(i-1)*(mobile?1.2:2.15);plinths[i].scale.setScalar(mobile?.72:1);}}
 function animate(){requestAnimationFrame(animate);const rawDelta=clock.getDelta(),dt=Math.min(rawDelta,.05);elapsed+=Math.min(rawDelta,.25);const t=elapsed;const sceneSpeed=phase==='entering'?2.2:phase==='unlocking'?1.8:phase==='revealing'?2:1;const pt=(t-phaseTime)*sceneSpeed;setupTargets(t);cameraTarget.set(mobile?0:1.1,mobile?3.8:3.6,mobile?15.6:12.2);lookTarget.set(0,2.5,-.5);let follow=phase==='entering'?5:3.2;
@@ -279,7 +298,7 @@ cameraTarget.set(lerp(.7,-.5,smooth(0,3,pt)),3.1,lerp(mobile?15.6:12.2,mobile?8.
 const turn=smooth(3,5.2,pt);mechanism.rotation.z=turn*Math.PI*.4;bolts.forEach((b,i)=>b.position.y=2-smooth(3+i*.12,3.7+i*.12,pt)*.3);if(pt>3.2)keys[selected].visible=false;
 const opening=smooth(5.4,9.1,pt);hinge.rotation.y=opening*-Math.PI*.64;portalMat.uniforms.power.value=smooth(4,8,pt);portalGlow.material.opacity=opening*.21;innerLight.intensity=opening*65;
 $('ceremony-label').textContent=pt<3?'ABRIENDO LA CERRADURA':pt<5.4?'PREPARANDO TU CORTESÍA':'ABRIENDO LA PUERTA';$('ceremony-progress').style.width=`${Math.min(100,pt/10*100)}%`;$('ceremony-time').textContent=`${String(Math.floor(Math.min(100,pt/10*100))).padStart(2,'0')} / 100`;
-if(pt>3.2&&lastTime<=3.2)soundCue('turn');if(pt>5.4&&lastTime<=5.4){soundCue('open');for(let i=0;i<sparkCount;i++){sparkArray[i*3]=0;sparkArray[i*3+1]=3.1;sparkArray[i*3+2]=-3;}}
+if(pt>.1&&lastTime<=.1)soundCue('riser');if(pt>3.2&&lastTime<=3.2)soundCue('turn');if(pt>5.4&&lastTime<=5.4){soundCue('open');for(let i=0;i<sparkCount;i++){sparkArray[i*3]=0;sparkArray[i*3+1]=3.1;sparkArray[i*3+2]=-3;}}
 if(pt>5.4){sparks.material.opacity=.9*(1-smooth(8,11,pt));const st=pt-5.4;for(let i=0;i<sparkCount;i++){sparkArray[i*3]=sparkVelocity[i].x*st*.5;sparkArray[i*3+1]=3.1+sparkVelocity[i].y*st*.4-st*st*.15;sparkArray[i*3+2]=-3+sparkVelocity[i].z*st*.5;}sparkGeo.attributes.position.needsUpdate=true;}
 lastTime=pt;if(pt>10||(reduced&&pt>1)){setPhase('revealing');lastTime=0;$('ceremony-label').textContent='DESCUBRIENDO TU PREMIO';}
 }else if(phase==='revealing'){
