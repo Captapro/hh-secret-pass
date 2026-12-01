@@ -244,3 +244,15 @@ html{background:#070516}
 .install-tip strong{color:#ffc45c}.install-tip svg{vertical-align:-3px}
 .install-tip button{position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;background:none;color:#fff;font-size:22px}
 @media(min-width:761px){.install-tip{display:none!important}}
+
+/* Wider voucher */
+dialog.voucher-dialog{width:min(94vw,600px)!important;max-width:none}
+.voucher{padding:28px 34px 22px}
+.v-perf{margin:20px -34px}
+.voucher h2{font-size:42px!important}
+.voucher .ticket-code{font-size:36px}
+.v-steps{flex-direction:row;gap:10px}
+.v-steps li{flex:1;flex-direction:column;text-align:center;gap:8px;padding:12px 8px;font-size:13px}
+@media(max-width:560px){.voucher{padding:22px 20px 18px}.v-perf{margin:18px -20px}.voucher h2{font-size:34px!important}.voucher .ticket-code{font-size:28px}.v-steps{flex-direction:column}.v-steps li{flex-direction:row;text-align:left;font-size:14px;padding:9px 12px}}
+@media(max-height:700px){.v-steps{display:none}.voucher h2{font-size:32px!important}}
+.voucher{overflow-x:hidden}

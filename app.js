@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-21';
-import {CONFIG} from './config.mjs?v=secret-pass-21';
-import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-21';
+import {QUESTIONS,blankDiscovery,restoreDiscovery,nextDiscovery,recordDiscovery,discoveryLabels} from './discovery.mjs?v=secret-pass-23';
+import {CONFIG} from './config.mjs?v=secret-pass-23';
+import {createPrizeStage,TIERS} from './prize-stage.mjs?v=secret-pass-23';
 import { rarityOf, PRIZES, MAX_ATTEMPTS, initialState, restoreState, prizeFor, draw, accept, retry, previewPrizes } from './game.mjs';
 import { Reflector } from './vendor/Reflector.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
@@ -219,6 +219,7 @@ $('reward-code').onclick=async()=>{try{await navigator.clipboard.writeText(gameS
 $('close-ticket').onclick=$('ticket-done').onclick=()=>$('ticket').close();
 // Explicit testing control. This resets only this browser's non-redeemable demo.
 function returnToStart(persist=true){
+ try{localStorage.removeItem(STORAGE_KEY+':until');localStorage.removeItem(STORAGE_KEY+':claimed');}catch{}lastWin=null;prizeStage.setWon(false);
  $('prize-gallery').hidden=true;
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
  if(persist)saveGame(initialState());else gameState=initialState();
@@ -230,7 +231,7 @@ function returnToStart(persist=true){
  $('code-value').textContent='';$('ticket-code').textContent='';$('decision-note').textContent='';
  updateAttempts();setPhase('intro');$('enter').focus({preventScroll:true});
 }
-if(new URLSearchParams(location.search).has('debug'))$('reset-demo').hidden=false;$('reset-demo').onclick=()=>returnToStart();
+if(CONFIG.demo||new URLSearchParams(location.search).has('debug'))$('reset-demo').hidden=false;$('reset-demo').onclick=()=>returnToStart();
 addEventListener('storage',event=>{if(!reservation||event.key!==STORAGE_KEY)return;const latest=loadGame();gameState=latest;$('preferences').hidden=true;updateAttempts();if(latest.status==='ready'&&latest.attempts===0){returnToStart(false);return;}if(latest.status!=='ready'){if($('retry-dialog').open)$('retry-dialog').close();showResult();}else if(phase==='result')resetScene();});
 function initAudio(){
  if(audioCtx)return;

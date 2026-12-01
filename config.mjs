@@ -1,5 +1,7 @@
 // Campaign settings. Edit this file only; the game logic reads from here.
 export const CONFIG=Object.freeze({
+ // Demo mode shows a "Reiniciar demo" button so the game can be replayed. Set to false before the real launch.
+ demo:true,
  // A reservation code is 4-24 letters/digits (hyphens allowed). Adjust to match the real booking id.
  reservationPattern:/^[A-Z0-9][A-Z0-9-]{3,23}$/,
  // Query params that can carry the code from the QR: https://.../?r=ABC123
