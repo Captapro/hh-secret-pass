@@ -32,6 +32,13 @@ export const CONFIG=Object.freeze({
   lanyard:{when:'visit',hook:'Retíralo en recepción durante tu visita.'},
   keychain:{when:'visit',hook:'Retíralo en recepción durante tu visita.'}
  },
+ // Personalised upsell line, chosen from the guest's answer to the last question ("qué te gustaría sumar").
+ addonHooks:{
+  cocktail:'Pide cócteles y carta con tu pase y brinda en grande.',
+  time:'Pide tiempo extra al reservar y alarga el momento.',
+  room:'Pregunta por una habitación superior con jacuzzi.',
+  shop:'Descubre la selección sexshop al llegar.'
+ },
  // Loyalty loop shown on every kept prize.
  comeback:'Vuelve a reservar con tu pase y juega otro HH Secret Pass en tu próxima visita.'
 });
